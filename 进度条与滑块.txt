@@ -1,0 +1,166 @@
+
+#include <windows.h>
+#include <Commctrl.h>
+#include "resource.h"
+void OnCommnd(HWND hwnd,
+	WPARAM wParam,
+	LPARAM lParam)
+{
+	WORD nId = LOWORD(wParam);//低阶字节表示控件ID
+	WORD nNotiCode = HIWORD(wParam);//高阶字节表示消息（官方规定，F1查看）
+	int nPos = 0;
+	switch(nNotiCode)
+	{
+	case BN_CLICKED://单击
+		switch (nId)
+		{
+		case IDC_BUTTON1:
+		{
+			HWND hEdit = GetDlgItem(hwnd, IDC_EDIT1);//获取编辑框句柄
+			char szText[100] = { 0 };//定义一个字符数组，用于存储编辑框的文本内容
+			SendMessage(hEdit, WM_GETTEXT, sizeof(szText), (LPARAM)szText);//向编辑框发送消息，设置文本内容
+			int ret = atoi(szText);//将字符串转换为整数)
+			if (ret == 3)
+			{
+				MessageBox(NULL, "验证成功", "Edit Text", MB_OK);//显示编辑框的文本内容
+			}
+			break;
+		}
+		case IDC_BUTTON2:
+		{
+			HWND hEdit = GetDlgItem(hwnd, IDC_EDIT1);//获取编辑框句柄
+			char szText[100] = { 0 };//定义一个字符数组，用于存储编辑框的文本内容
+			SendMessage(hEdit, WM_GETTEXT, sizeof(szText), (LPARAM)szText);//向编辑框发送消息，设置文本内容
+			MessageBox(NULL, szText, "Edit Text", MB_OK);//显示编辑框的文本内容
+			break;
+		}
+		case IDC_CHECK1:
+		{
+			HWND hCheck = GetDlgItem(hwnd, IDC_CHECK1);//获取复选框句柄
+			LRESULT ret = SendMessage(hCheck, BM_GETCHECK, 0, 0);//向复选框发送消息，获取复选框的状态
+			if (ret == BST_CHECKED)
+			{
+				MessageBox(NULL, "复选框已选中", "Check Box", MB_OK);
+			}
+			else if (ret == BST_UNCHECKED)
+			{
+				MessageBox(NULL, "复选框未选中", "Check Box", MB_OK);
+			}
+			break;
+		}
+		case IDC_RADIO1:
+		{
+			HWND hRadio = GetDlgItem(hwnd, IDC_RADIO1);//获取单选框句柄
+			LRESULT ret = SendMessage(hRadio, BM_GETCHECK, 0, 0);//向单选框发送消息，获取单选框的状态
+			if (ret == BST_CHECKED)
+			{
+				MessageBox(NULL, "单选框1已选中", "Radio Box", MB_OK);
+			}
+
+			break;
+		}
+		case IDC_RADIO2:
+		{
+			HWND hRadio = GetDlgItem(hwnd, IDC_RADIO2);//获取单选框句柄
+			LRESULT ret = SendMessage(hRadio, BM_GETCHECK, 0, 0);//向单选框发送消息，获取单选框的状态
+			if (ret == BST_CHECKED)
+			{
+				MessageBox(NULL, "单选框2已选中", "Radio Box", MB_OK);
+			}
+
+			break;
+		}
+		case IDC_BUTTON3:
+		{
+			HWND hEdit = GetDlgItem(hwnd, IDC_COMBO1);
+			SendMessage(hEdit, CB_ADDSTRING, 0, (LPARAM)"选项1");//组合框添加选项
+			SendMessage(hEdit, CB_ADDSTRING, 0, (LPARAM)"选项2");
+			SendMessage(hEdit, CB_ADDSTRING, 0, (LPARAM)"选项3");
+			break;
+		}
+		case IDC_BUTTON4://获取组合框选中项的文本
+		{
+			HWND hEdit = GetDlgItem(hwnd, IDC_COMBO1);
+			char szText[100] = { 0 };
+			int index = SendMessage(hEdit, CB_GETCURSEL, 0, 0);
+			
+			SendMessage(hEdit, CB_GETLBTEXT, index, (LPARAM)szText);
+			MessageBox(hwnd, szText, "Combo Box", MB_OK);
+			break;
+		}
+		case IDC_BUTTON5:
+		{
+			HWND hProcess = GetDlgItem(hwnd, IDC_PROGRESS1);
+			SendMessage(hProcess, PBM_SETRANGE, 0, MAKELPARAM(0, 100));//设置进度条范围)
+			while (nPos < 100)
+			{
+				nPos = nPos + 10;
+				SendMessage(hProcess, PBM_SETPOS, nPos, 0L);
+				Sleep(500);
+			}
+			
+			break;
+		}
+		
+		default:
+			break;
+		}
+	default:
+	break;
+	}
+}
+
+INT_PTR CALLBACK DlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch (uMsg)
+	{
+	case WM_INITDIALOG://初始化对话框
+	{
+		HWND slider = GetDlgItem(hwnd, IDC_SLIDER1);
+		SendMessage(slider, TBM_SETRANGE, TRUE, MAKELPARAM(0, 100));//设置滑块范围
+		SendMessage(slider, TBM_SETPOS, TRUE, 90);//设置滑块位置
+		int nPos = SendMessage(slider, TBM_GETPOS, 0, 0);//获取滑块位置
+		char szText[100] = { 0 };
+		_itoa_s(nPos, szText, 10, 10);//将整数转换为字符串
+		SendMessage(GetDlgItem(hwnd, IDC_EDIT2), WM_SETTEXT, 0, (LPARAM)szText);//设置编辑框文本)
+		break;
+	}
+	case WM_HSCROLL://滑块消息
+	{
+		HWND slider = GetDlgItem(hwnd, IDC_SLIDER1);
+		int nPos = SendMessage(slider, TBM_GETPOS, 0, 0);//获取滑块位置
+		char szText[100] = { 0 };
+		_itoa_s(nPos, szText, 10, 10);//将整数转换为字符串
+		SendMessage(GetDlgItem(hwnd, IDC_EDIT2), WM_SETTEXT, 0, (LPARAM)szText);//设置编辑框文本
+		break;
+	}
+	case WM_COMMAND://菜单消息
+		OnCommnd(hwnd, wParam, lParam);
+		break;
+	case WM_CLOSE://关闭窗口
+		PostQuitMessage(0);
+		break;
+	default:
+		return FALSE;
+	}
+	return TRUE;
+}
+
+int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
+                     _In_opt_ HINSTANCE hPrevInstance,
+                     _In_ LPWSTR    lpCmdLine,
+                     _In_ int       nCmdShow)
+{
+	HWND hWnd = CreateDialog(hInstance, MAKEINTRESOURCE(IDD_DIALOG1), NULL, DlgProc);
+
+	ShowWindow(hWnd, SW_SHOW);
+
+	MSG msg = { 0 };
+	while (GetMessage(&msg, NULL, 0, 0))
+	{
+		TranslateMessage(&msg);//使编辑框等控件可以输入中文
+		DispatchMessage(&msg);
+		
+	}
+	return 1;
+}
